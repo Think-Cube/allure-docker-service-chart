@@ -44,6 +44,14 @@
       "properties": {
         "image": { "$ref": "#/definitions/image" },
         "urlPrefix": { "$ref": "#/definitions/urlPrefix" },
+        "corsAllowedOrigins": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^https?://[^/]+$",
+            "description": "An origin: scheme, host and optional port, without a path or trailing /"
+          }
+        },
         "checkResultsEverySeconds": {
           "type": "string",
           "pattern": "^(NONE|[0-9]+)$",

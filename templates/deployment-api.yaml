@@ -55,6 +55,11 @@ spec:
             - name: URL_PREFIX
               value: {{ . | quote }}
             {{- end }}
+            {{- with include "allure.corsAllowedOrigins" . }}
+            # Allure Docker Service refuses cross-origin browser requests unless the origin is listed.
+            - name: CORS_ALLOWED_ORIGINS
+              value: {{ . | quote }}
+            {{- end }}
             {{- with .Values.api.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
