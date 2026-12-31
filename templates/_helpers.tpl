@@ -65,6 +65,19 @@ app.kubernetes.io/component: {{ .component }}
 {{- printf "%s/allure-docker-service/version" .Values.api.urlPrefix }}
 {{- end }}
 
+{{/* Comma-separated browser origins the API accepts credentialed requests from: the UI's ingress origin and any extra ones. */}}
+{{- define "allure.corsAllowedOrigins" -}}
+{{- $origins := list }}
+{{- if and .Values.ui.enabled .Values.ingress.enabled }}
+{{- $scheme := ternary "https" "http" (not (empty .Values.ingress.tls)) }}
+{{- $origins = append $origins (printf "%s://%s" $scheme .Values.ingress.ui.host) }}
+{{- end }}
+{{- range .Values.api.corsAllowedOrigins }}
+{{- $origins = append $origins . }}
+{{- end }}
+{{- $origins | uniq | join "," }}
+{{- end }}
+
 {{/* URL browsers use to reach the API, given to the UI. */}}
 {{- define "allure.publicApiUrl" -}}
 {{- if .Values.ui.publicApiUrl }}

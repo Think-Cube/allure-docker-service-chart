@@ -17,6 +17,10 @@ Reach the API from your machine:
 
 Log in with the admin user from Secret {{ include "allure.secretName" . }}.
 {{- end }}
+{{- if and .Values.ui.enabled (not (include "allure.corsAllowedOrigins" .)) }}
+
+WARNING: the UI is enabled without an ingress, and api.corsAllowedOrigins is empty, so the API refuses the browser's requests from the UI. Set api.corsAllowedOrigins to the origin the UI is opened at, such as http://localhost:5252.
+{{- end }}
 {{- if not .Values.persistence.enabled }}
 
 WARNING: persistence is disabled, so reports are lost whenever the pod is replaced.

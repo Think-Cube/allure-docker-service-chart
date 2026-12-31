@@ -50,7 +50,9 @@ ingress:
         - allure.example.com
 ```
 
-The UI is off by default because upstream has not updated it since January 2021; the API serves reports on its own. When the UI is enabled, it reaches the API at the ingress host and prefix, or at `ui.publicApiUrl` if you set it.
+The UI is optional and off by default, because the API serves reports on its own. When the UI is enabled, it reaches the API at the ingress host and prefix, or at `ui.publicApiUrl` if you set it.
+
+The API only accepts browser requests from origins it knows, so the chart allows the UI's ingress host, such as `https://allure.example.com`, automatically. When you open the UI another way, for example through `kubectl port-forward`, add that origin to `api.corsAllowedOrigins`.
 
 ## Storage
 
@@ -61,8 +63,9 @@ Reports are stored in a PersistentVolumeClaim of the cluster's default storage c
 | Key | Default | Description |
 |---|---|---|
 | `api.image.repository` | `frankescobar/allure-docker-service` | API image |
-| `api.image.tag` | `2.44.0` | API image tag |
+| `api.image.tag` | `2.46.2` | API image tag |
 | `api.urlPrefix` | `""` | Path prefix the API is served under, for example `/allure-api` |
+| `api.corsAllowedOrigins` | `[]` | Browser origins allowed to call the API; the UI ingress origin is added automatically |
 | `api.checkResultsEverySeconds` | `NONE` | Seconds between checks for new results, or `NONE` to generate reports on request |
 | `api.keepHistory` | `true` | Keep the history of previous reports |
 | `api.tls` | `false` | Set when clients reach the API over HTTPS |
@@ -74,7 +77,7 @@ Reports are stored in a PersistentVolumeClaim of the cluster's default storage c
 | `api.extraEnv` | `[]` | Extra environment variables for the API |
 | `api.resources` | requests `250m`/`1Gi`, limit `2Gi` | Resources of the API container |
 | `ui.enabled` | `false` | Deploy the Allure UI |
-| `ui.image.tag` | `7.0.3` | UI image tag |
+| `ui.image.tag` | `8.0.0` | UI image tag |
 | `ui.urlPrefix` | `""` | Path prefix the UI is served under |
 | `ui.publicApiUrl` | `""` | URL browsers use to reach the API; required without an ingress |
 | `service.type` | `ClusterIP` | Service type |

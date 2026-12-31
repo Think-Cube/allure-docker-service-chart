@@ -1,0 +1,46 @@
+{{- with include "allure.corsAllowedOrigins" . }}
+{{- $origin := first (splitList "," .) }}
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ printf "%s-test-cors" (include "allure.fullname" $ | trunc 53 | trimSuffix "-") }}
+  labels:
+    {{- include "allure.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: test
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 100
+    runAsGroup: 101
+    seccompProfile:
+      type: RuntimeDefault
+  containers:
+    - name: cors
+      image: "{{ $.Values.test.image.repository }}:{{ $.Values.test.image.tag }}"
+      env:
+        - name: URL
+          value: {{ printf "http://%s:%v%s" (include "allure.apiName" $) $.Values.service.apiPort (include "allure.versionPath" $) | quote }}
+        - name: ORIGIN
+          value: {{ $origin | quote }}
+      # The UI only works if the API answers the UI's origin with a matching Access-Control-Allow-Origin.
+      command:
+        - sh
+        - -c
+        - |
+          set -eu
+          headers=$(curl --fail --silent --show-error --retry 10 --retry-all-errors --retry-delay 3 \
+            --dump-header - --output /dev/null -H "Origin: $ORIGIN" "$URL")
+          echo "$headers" | grep -i '^access-control-allow-origin:'
+          echo "$headers" | tr -d '\r' | grep -qix "access-control-allow-origin: $ORIGIN"
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop:
+            - ALL
+{{- end }}
